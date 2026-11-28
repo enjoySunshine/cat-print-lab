@@ -5,16 +5,17 @@ import get from "./get.js";
 import set from "./set.js";
 import xyz_d65 from "./spaces/xyz-d65.js";
 
-/** @import { ColorTypes } from "./types.js" */
+/** @import { ColorTypes, AdaptOptions } from "./types.js" */
 
 /**
- *
  * @param {ColorTypes} color
+ * @param {AdaptOptions} [options] Options for the conversion to XYZ D65,
+ * e.g. `adaptation` to select the chromatic adaptation transform
  * @returns {number}
  */
-export function getLuminance (color) {
+export function getLuminance (color, options) {
 	// Assume getColor() is called on color in get()
-	return get(color, [xyz_d65, "y"]);
+	return get(color, [xyz_d65, "y"], options);
 }
 
 /**

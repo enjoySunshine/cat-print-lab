@@ -41,6 +41,12 @@ export function adapt (W1, W2, id = "Bradford") {
 	// debugger;
 	let method = CATs[id];
 
+	if (!method) {
+		throw new TypeError(
+			`Unknown chromatic adaptation transform: "${id}". Available transforms: ${Object.keys(CATs).join(", ")}`,
+		);
+	}
+
 	let [ρs, γs, βs] = multiplyMatrices(method.toCone_M, W1);
 	let [ρd, γd, βd] = multiplyMatrices(method.toCone_M, W2);
 

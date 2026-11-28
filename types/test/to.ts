@@ -14,3 +14,6 @@ to("red", "srgb", { inGamut: { method: "clip" } }); // $ExpectType PlainColorObj
 new Color("red").to("srgb"); // $ExpectType Color
 Color.to("red", "srgb"); // $ExpectType Color
 Color.to(new Color("red"), "srgb"); // $ExpectType Color
+to("red", "srgb", { adaptation: "CAT16" }); // $ExpectType PlainColorObject
+to("red", "srgb", { adaptation: "CAT16", inGamut: false }); // $ExpectType PlainColorObject
+new Color("red").to("srgb", { adaptation: "CAT16" }); // $ExpectType Color

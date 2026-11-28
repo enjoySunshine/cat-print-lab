@@ -3,7 +3,10 @@
 // published tables. Lindbloom rounds to 7 decimals and uses slightly different
 // D50/D65 definitions, which is why these tests were previously commented out:
 // they cannot pass at a tolerance tight enough to catch a regression. See #397.
-import { WHITES } from "../src/adapt.js";
+import Color from "../src/index.js";
+import adaptXYZ, { WHITES } from "../src/adapt.js";
+import defaults from "../src/defaults.js";
+import { getLuminance } from "../src/luminance.js";
 import { adapt } from "../src/CATs.js";
 
 import * as check from "../node_modules/htest.dev/src/check.js";
@@ -166,6 +169,137 @@ export default {
 						[0.0037416075974804224, 0.9940879775381585, 0.0018966762185267704],
 						[0.0004535060219078323, -0.014532752280760022, 0.7097846465384112],
 					],
+				},
+			],
+		},
+		{
+			name: "CAT selection in conversions",
+			description: `These tests select the chromatic adaptation transform per conversion
+			via the \`adaptation\` option, and check that conversions without the option
+			keep using the built-in (Bradford) adaptation.`,
+			check: check.deep(check.proximity({ epsilon: 1e-9 })),
+			tests: [
+				{
+					name: "Lab (50, 20, -30) to sRGB",
+					run (adaptation) {
+						let color = new Color("lab", [50, 20, -30]);
+						return color.to("srgb", adaptation ? { adaptation } : undefined).coords;
+					},
+					tests: [
+						{
+							name: "Default (Bradford)",
+							args: [],
+							expect: [0.521154642, 0.4236569531, 0.6685103407],
+						},
+						{
+							name: "CAT16",
+							args: ["CAT16"],
+							expect: [0.5224175153, 0.4189307271, 0.6649812007],
+						},
+						{
+							name: "CAT02",
+							args: ["CAT02"],
+							expect: [0.5229120433, 0.4254478034, 0.6658905917],
+						},
+						{
+							name: "von Kries",
+							args: ["von Kries"],
+							expect: [0.5316846767, 0.4156475716, 0.6672509999],
+						},
+					],
+				},
+				{
+					name: "Lab (70, -20, 40) to sRGB",
+					run (adaptation) {
+						let color = new Color("lab", [70, -20, 40]);
+						return color.to("srgb", adaptation ? { adaptation } : undefined).coords;
+					},
+					tests: [
+						{
+							name: "Default (Bradford)",
+							args: [],
+							expect: [0.6007749486, 0.7080815325, 0.3728522913],
+						},
+						{
+							name: "CAT16",
+							args: ["CAT16"],
+							expect: [0.598889045, 0.7112690176, 0.3826116112],
+						},
+					],
+				},
+				{
+					name: "Luminance with CAT selection",
+					run (adaptation) {
+						let color = new Color("lab", [50, 20, -30]);
+						return getLuminance(color, adaptation ? { adaptation } : undefined);
+					},
+					tests: [
+						{
+							name: "Default (Bradford)",
+							args: [],
+							expect: 0.1863018156,
+						},
+						{
+							name: "CAT16",
+							args: ["CAT16"],
+							expect: 0.1836979479,
+						},
+					],
+				},
+				{
+					name: "adapt() with the adaptation option",
+					run (adaptation) {
+						let color = new Color("lab", [50, 20, -30]);
+						let xyzD50 = color.to("xyz-d50").coords;
+						return adaptXYZ(WHITES.D50, WHITES.D65, xyzD50, { adaptation });
+					},
+					tests: [
+						{
+							name: "CAT16",
+							args: ["CAT16"],
+							expect: [0.22160672636002304, 0.18369794785056576, 0.40196961000613657],
+						},
+						{
+							name: "CAT02",
+							args: ["CAT02"],
+							expect: [0.22377109945955637, 0.18738013120569666, 0.4037137223878384],
+						},
+					],
+				},
+				{
+					name: "defaults.adaptation as the global CAT",
+					description: `Setting defaults.adaptation changes the CAT used by conversions
+					that don't specify one; a per-conversion option still wins.`,
+					afterEach () {
+						defaults.adaptation = undefined;
+					},
+					run () {
+						let color = new Color("lab", [50, 20, -30]);
+						defaults.adaptation = "CAT16";
+						let adapted = color.to("srgb").coords;
+						let overridden = color.to("srgb", { adaptation: "Bradford" }).coords;
+						defaults.adaptation = undefined;
+						let fallback = color.to("srgb").coords;
+						return { adapted, overridden, fallback };
+					},
+					expect: {
+						adapted: [0.5224175153, 0.4189307271, 0.6649812007],
+						overridden: [0.521154642, 0.4236569531, 0.6685103407],
+						fallback: [0.521154642, 0.4236569531, 0.6685103407],
+					},
+				},
+				{
+					name: "Unknown CAT throws",
+					run () {
+						try {
+							new Color("lab", [50, 20, -30]).to("srgb", { adaptation: "CAT17" });
+							return false;
+						}
+						catch (e) {
+							return e instanceof TypeError;
+						}
+					},
+					expect: true,
 				},
 			],
 		},

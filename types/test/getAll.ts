@@ -22,3 +22,4 @@ new Color("red").getAll(); // $ExpectType Coords
 new Color("red").getAll({ space: "srgb" }); // $ExpectType Coords
 new Color("red").getAll({ space: "srgb", precision: 1 }); // $ExpectType Coords
 new Color("red").getAll({ precision: 1 }); // $ExpectType Coords
+getAll(new Color("red"), { space: "srgb", adaptation: "CAT16" }); // $ExpectType Coords

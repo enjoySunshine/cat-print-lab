@@ -22,6 +22,19 @@ export type * from "./deltaE/index.js";
 // adapt.js
 export type White = [number, number, number];
 
+/** Options for chromatic adaptation, used by `adapt()` and conversions that cross white points */
+export interface AdaptOptions {
+	/**
+	 * Id of the chromatic adaptation transform (CAT) to use, e.g. "CAT16".
+	 * Available ids: "Bradford" (the default), "CAT02", "CAT16", "von Kries",
+	 * plus any CAT registered via `defineCAT()`.
+	 * If absent, the global `defaults.adaptation` is used, falling back to Bradford.
+	 */
+	adaptation?: string | undefined;
+	/** Alias for {@link adaptation} */
+	method?: string | undefined;
+}
+
 // CATs.js
 export interface CAT {
 	id: string;

@@ -7,6 +7,6 @@ export default new ColorSpace({
 	name: "XYZ D50",
 	white: "D50",
 	base: XYZ_D65,
-	fromBase: coords => adapt(XYZ_D65.white, "D50", coords),
-	toBase: coords => adapt("D50", XYZ_D65.white, coords),
+	fromBase: (coords, options) => adapt(XYZ_D65.white, "D50", coords, options),
+	toBase: (coords, options) => adapt("D50", XYZ_D65.white, coords, options),
 });

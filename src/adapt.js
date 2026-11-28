@@ -1,8 +1,10 @@
 import hooks from "./hooks.js";
+import defaults from "./defaults.js";
 import { multiply_v3_m3x3 } from "./util.js";
 
 // Type re-exports
 /** @typedef {import("./types.js").White} White */
+/** @typedef {import("./types.js").AdaptOptions} AdaptOptions */
 
 /** @type {Record<string, White>} */
 // prettier-ignore
@@ -30,7 +32,7 @@ export function getWhite (name) {
  * @param {White | string} W1
  * @param {White | string} W2
  * @param {[number, number, number]} XYZ
- * @param {{ method?: string | undefined }} options
+ * @param {AdaptOptions} [options]
  * @returns {[number, number, number]}
  */
 export default function adapt (W1, W2, XYZ, options = {}) {
@@ -48,7 +50,11 @@ export default function adapt (W1, W2, XYZ, options = {}) {
 		return XYZ;
 	}
 
-	let env = { W1, W2, XYZ, options };
+	// The CAT can be chosen per call (via `adaptation`, or its `method` alias)
+	// or globally via `defaults.adaptation`. If none is set, the built-in
+	// Bradford matrices are used for D50 ⇔ D65 and Bradford elsewhere.
+	let method = options.adaptation ?? options.method ?? defaults.adaptation;
+	let env = { W1, W2, XYZ, options: { ...options, method } };
 
 	hooks.run("chromatic-adaptation-start", env);
 

@@ -11,6 +11,9 @@ import { toPrecision } from "./util.js";
  * The color space to convert to. Defaults to the color's current space
  * @property {number | undefined} [precision]
  * The number of significant digits to round the coordinates to
+ * @property {string | undefined} [adaptation]
+ * The chromatic adaptation transform (CAT) to use if the conversion crosses
+ * white points, e.g. "CAT16". Defaults to Bradford
  */
 
 /**
@@ -38,7 +41,7 @@ export default function getAll (color, options) {
 		coords = color.coords.slice();
 	}
 	else {
-		coords = space.from(color);
+		coords = space.from(color.space, color.coords, { adaptation: options?.adaptation });
 	}
 
 	return precision === undefined ? coords : coords.map(coord => toPrecision(coord, precision));

@@ -4,6 +4,7 @@
  * For the builtin color spaces, see the `spaces` module.
  */
 import { White } from "./adapt.js";
+import { AdaptOptions } from "./types.js";
 import { ColorConstructor, Coords, ColorTypes } from "./color.js";
 import type FormatClass from "./Format.js";
 import type { instance } from "./Format.js";
@@ -56,12 +57,12 @@ export interface SpaceOptions {
 	 * Function that converts coords in the base color space to coords in this color space.
 	 * Must perform chromatic adaptation if needed
 	 */
-	fromBase?: ((coords: Coords) => number[]) | undefined;
+	fromBase?: ((coords: Coords, options?: AdaptOptions) => number[]) | undefined;
 	/**
 	 * Function that converts coords in this color space to coords in the base color space.
 	 * Must perform chromatic adaptation if needed
 	 */
-	toBase?: ((coords: Coords) => number[]) | undefined;
+	toBase?: ((coords: Coords, options?: AdaptOptions) => number[]) | undefined;
 	/**
 	 * Object mapping coord ids to coord metadata
 	 * @see {@link CoordMeta}
@@ -147,8 +148,8 @@ export default class ColorSpace {
 	/** Spaces to try when serializing for display and this space is not natively supported */
 	displaySpaces?: ColorSpace[] | undefined;
 	coords: Record<string, CoordMeta>;
-	fromBase?(coords: Coords): Coords;
-	toBase?(coords: Coords): Coords;
+	fromBase?(coords: Coords, options?: AdaptOptions): Coords;
+	toBase?(coords: Coords, options?: AdaptOptions): Coords;
 	formats: Record<string, Format>;
 	/** Matrices relevant to this color space, keyed by a descriptive name */
 	M: Record<string, Matrix3x3>;
@@ -159,7 +160,7 @@ export default class ColorSpace {
 	linearGamut?: RGBColorSpace | undefined;
 
 	from (color: ColorTypes): Coords;
-	from (space: string | ColorSpace, coords: Coords): Coords;
+	from (space: string | ColorSpace, coords: Coords, options?: AdaptOptions): Coords;
 
 	getFormat (format?: string | Format | FormatClass): FormatClass | null;
 
@@ -168,7 +169,7 @@ export default class ColorSpace {
 	inGamut (coords: Coords, options?: { epsilon?: number }): boolean;
 
 	to (color: ColorTypes): Coords;
-	to (space: string | ColorSpace, coords: Coords): Coords;
+	to (space: string | ColorSpace, coords: Coords, options?: AdaptOptions): Coords;
 
 	toString (): string;
 

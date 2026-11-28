@@ -53,19 +53,27 @@ export default class RGBColorSpace extends ColorSpace {
 		}
 	}
 
-	toBase (rgb) {
+	/**
+	 * @param {import("./types.js").Vector3} rgb
+	 * @param {import("./types.js").AdaptOptions} [options]
+	 */
+	toBase (rgb, options) {
 		let xyz = multiply_v3_m3x3(rgb, this.M.toXYZ);
 
 		if (this.white !== this.base.white) {
 			// Perform chromatic adaptation
-			xyz = adapt(this.white, this.base.white, xyz);
+			xyz = adapt(this.white, this.base.white, xyz, options);
 		}
 
 		return xyz;
 	}
 
-	fromBase (xyz) {
-		xyz = adapt(this.base.white, this.white, xyz);
+	/**
+	 * @param {import("./types.js").Vector3} xyz
+	 * @param {import("./types.js").AdaptOptions} [options]
+	 */
+	fromBase (xyz, options) {
+		xyz = adapt(this.base.white, this.white, xyz, options);
 		return multiply_v3_m3x3(xyz, this.M.fromXYZ);
 	}
 }

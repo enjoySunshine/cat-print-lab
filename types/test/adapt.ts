@@ -20,3 +20,4 @@ adapt([1, 2, 3], [4, 5, 6]);
 adapt(getWhite("D50"), getWhite("D65"), [1, 2, 3]);
 adapt(getWhite("D50"), getWhite("D65"), [1, 2, 3], {});
 adapt(getWhite("D50"), getWhite("D65"), [1, 2, 3], { method: "Bradford" });
+adapt(getWhite("D50"), getWhite("D65"), [1, 2, 3], { adaptation: "CAT16" });

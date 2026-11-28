@@ -27,3 +27,4 @@ register();
 register(new Color("red"));
 
 register(Color);
+getLuminance("red", { adaptation: "CAT16" }); // $ExpectType number

@@ -226,7 +226,15 @@ export default class ColorSpace {
 		return this === space || this.id === space || this.id === space.id;
 	}
 
-	to (space, coords) {
+	/**
+	 * Convert coordinates from this color space to another.
+	 * @param {string | ColorSpace} space The color space to convert to
+	 * @param {number[]} coords The coordinates in this color space
+	 * @param {import("./types.js").AdaptOptions} [options] Options for the conversion,
+	 * e.g. `adaptation` to select the chromatic adaptation transform used
+	 * when the two spaces have different white points
+	 */
+	to (space, coords, options) {
 		if (arguments.length === 1) {
 			const color = getColor(space);
 			[space, coords] = [color.space, color.coords];
@@ -267,18 +275,26 @@ export default class ColorSpace {
 
 		// Go up from current space to connection space
 		for (let i = myPath.length - 1; i > connectionSpaceIndex; i--) {
-			coords = myPath[i].toBase(coords);
+			coords = myPath[i].toBase(coords, options);
 		}
 
 		// Go down from connection space to target space
 		for (let i = connectionSpaceIndex + 1; i < otherPath.length; i++) {
-			coords = otherPath[i].fromBase(coords);
+			coords = otherPath[i].fromBase(coords, options);
 		}
 
 		return coords;
 	}
 
-	from (space, coords) {
+	/**
+	 * Convert coordinates from another color space to this one.
+	 * @param {string | ColorSpace} space The color space to convert from
+	 * @param {number[]} coords The coordinates in the source color space
+	 * @param {import("./types.js").AdaptOptions} [options] Options for the conversion,
+	 * e.g. `adaptation` to select the chromatic adaptation transform used
+	 * when the two spaces have different white points
+	 */
+	from (space, coords, options) {
 		if (arguments.length === 1) {
 			const color = getColor(space);
 			[space, coords] = [color.space, color.coords];
@@ -286,7 +302,7 @@ export default class ColorSpace {
 
 		space = ColorSpace.get(space);
 
-		return space.to(this, coords);
+		return space.to(this, coords, options);
 	}
 
 	toString () {

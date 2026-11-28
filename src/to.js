@@ -2,20 +2,20 @@ import getColor from "./getColor.js";
 import ColorSpace from "./ColorSpace.js";
 import toGamut from "./toGamut.js";
 
-/** @import { ColorTypes, PlainColorObject, ToGamutOptions } from "./types.js" */
+/** @import { ColorTypes, PlainColorObject, ToGamutOptions, AdaptOptions } from "./types.js" */
 
 /**
  * Convert to color space and return a new color
  * @param {ColorTypes} color
  * @param {string | ColorSpace} space
- * @param {{ inGamut?: boolean | ToGamutOptions | undefined }} options
+ * @param {AdaptOptions & { inGamut?: boolean | ToGamutOptions | undefined }} [options]
  * @returns {PlainColorObject}
  */
-export default function to (color, space, { inGamut } = {}) {
+export default function to (color, space, { inGamut, ...options } = {}) {
 	color = getColor(color);
 	space = ColorSpace.get(space);
 
-	let coords = space.from(color);
+	let coords = space.from(color.space, color.coords, options);
 	let ret = { space, coords, alpha: color.alpha };
 
 	if (inGamut) {
